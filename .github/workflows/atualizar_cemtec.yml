@@ -1,0 +1,37 @@
+name: Atualizar Base CEMTEC MS
+
+on:
+  schedule:
+    # Roda toda segunda-feira às 08:00 (horário de MS / UTC-4 = 12:00 UTC)
+    - cron: '0 12 * * 1'
+  workflow_dispatch: # Permite rodar manualmente pelo botão no GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  atualizar-dados:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: |
+          pip install requests beautifulsoup4 pandas numpy openpyxl xlrd pyarrow duckdb
+
+      - name: Baixar dados recentes do CEMTEC e atualizar Parquet
+        run: |
+          python blindar_base_cemtec.py
+
+      - name: Publicar base atualizada no GitHub (atualiza Streamlit automaticamente)
+        run: |
+          git config user.name "CEMTEC Bot"
+          git config user.email "actions@github.com"
+          git add base_consolidada/cemtec_ms_blindado.parquet
+          git diff --staged --quiet || (git commit -m "Atualizacao automatica boletins CEMTEC" && git push)
