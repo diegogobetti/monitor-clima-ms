@@ -1,0 +1,8 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+dados_brutos/
+base_consolidada/cemtec_ms.duckdb
+base_consolidada/*.wal
